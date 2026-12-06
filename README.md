@@ -125,10 +125,15 @@ cmake --build build
 
 # Apple xcframework
 ./apple/build_xcframework.sh
+
+# Android, one ABI, against a CPython install with include/python3.X/ and
+# lib/libpython3.X.so, such as python-build's install/android/<abi>/python-<ver>
+NDK_HOME=/path/to/ndk ./android/build.sh /path/to/python-install arm64-v8a dist
 ```
 
-For Windows / Android cross-builds, see `scripts/build_windows.ps1` and
-`scripts/build_android.sh` — they handle the toolchain setup CI uses.
+CI builds the Android binaries with `android/build.sh` too, against python-build's
+released installs. For the Windows cross-build, see the `build-windows` job in
+`.github/workflows/ci.yml`.
 
 ## Versioning
 
