@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.12.0
+
+### Android: build script for one ABI against any CPython install
+
+`android/build.sh <python install> <abi> [<out dir>]` cross-compiles
+`libdart_bridge.so` against any CPython install, such as one that python-build's
+`android/build-from-source.sh` compiled, so app stores that build every binary
+from source, such as F-Droid, can build dart-bridge too
+([flet-dev/flet#7134](https://github.com/flet-dev/flet/issues/7134)). CI builds
+the released Android binaries with the same script. The bridge's C code is
+unchanged from 1.11.0.
+
 ## 1.11.0
 
 ### Apple: raise minimum OS to iOS 15.0 and macOS 12.0
