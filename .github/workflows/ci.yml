@@ -260,40 +260,11 @@ jobs:
       - name: Cross-compile libdart_bridge.so
         run: |
           set -euxo pipefail
-          ABI=${{ matrix.abi }}
-          VER=${{ matrix.python_version }}
-          case "$ABI" in
-            arm64-v8a)    TARGET=aarch64-linux-android ;;
-            armeabi-v7a)  TARGET=armv7a-linux-androideabi ;;
-            x86_64)       TARGET=x86_64-linux-android ;;
-          esac
-          API=21
-          NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME}}"
-          CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/${TARGET}${API}-clang"
-
-          INCLUDE_DIR=$(find pydist -path "*/include/python3.*" -type d | head -n1)
-          LIBPYTHON=$(find pydist -name libpython3.so | head -n1)
-          LIBPYTHON_DIR=$(dirname "$LIBPYTHON")
-          test -n "$INCLUDE_DIR" -a -n "$LIBPYTHON"
-
-          mkdir -p dist
-          OUT="dist/libdart_bridge-android-${ABI}-py${VER}.so"
-
-          $CC -shared -fPIC -fvisibility=hidden \
-            -DDART_SHARED_LIB \
-            -I "$INCLUDE_DIR" \
-            -I src \
-            src/dart_bridge.c src/serious_python_run.c src/dart_api/dart_api_dl.c \
-            -L "$LIBPYTHON_DIR" \
-            "$LIBPYTHON" \
-            -ldl \
-            -llog \
-            -Wl,-z,max-page-size=16384 \
-            -o "$OUT"
-
-          file "$OUT"
-          echo "DT_NEEDED entries (should include libpython${VER}.so):"
-          $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf -d "$OUT" | grep NEEDED || true
+          PYTHON_DIR=$(find pydist/install/android/${{ matrix.abi }} -mindepth 1 -maxdepth 1 -type d -name "python-*" | head -n1)
+          test -n "$PYTHON_DIR"
+          NDK_HOME="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME}}" \
+            android/build.sh "$PYTHON_DIR" "${{ matrix.abi }}" dist
+          file dist/libdart_bridge-android-*.so
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
